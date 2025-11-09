@@ -18,7 +18,9 @@ from transfer import (
     PlaylistTransferSummary,
     DictCacheHandler,
 )
+import sys
 
+sys.path.insert(0, os.path.dirname(__file__))
 
 def create_app() -> Flask:
     load_dotenv()
