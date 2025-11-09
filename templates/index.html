@@ -1,0 +1,1738 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spotify Transfer Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-primary);
+            background-color: #f4f7ff;
+            color-scheme: light;
+            --text-primary: #0f1f3a;
+            --text-muted: #556485;
+            --page-gradient: radial-gradient(circle at 15% -10%, rgba(255, 255, 255, 0.8), transparent 45%),
+                radial-gradient(circle at 80% -20%, rgba(137, 189, 255, 0.5), transparent 50%),
+                linear-gradient(160deg, #eef4ff 0%, #f5f8ff 100%);
+            --page-glow: radial-gradient(circle at 70% 0%, rgba(109, 168, 255, 0.35), transparent 40%);
+            --card-surface: rgba(255, 255, 255, 0.94);
+            --card-shadow: 0 30px 90px rgba(15, 23, 42, 0.08);
+            --sub-surface: rgba(248, 250, 255, 0.9);
+            --border: rgba(15, 35, 90, 0.08);
+            --line: rgba(15, 35, 90, 0.18);
+            --input-bg: rgba(255, 255, 255, 0.95);
+            --input-focus: rgba(58, 134, 255, 0.22);
+            --accent: #3a86ff;
+            --accent-strong: #8a7bff;
+            --success: #1f8150;
+            --error: #c54249;
+            --chip-bg: rgba(58, 134, 255, 0.12);
+            --chip-border: rgba(58, 134, 255, 0.28);
+            --chip-hover-bg: rgba(58, 134, 255, 0.2);
+            --chip-text: #0f1f3a;
+            --ghost-border: rgba(15, 35, 90, 0.18);
+            --ghost-hover: rgba(58, 134, 255, 0.08);
+            --stat-bg: rgba(247, 249, 255, 0.95);
+            --timeline-border: rgba(58, 134, 255, 0.25);
+            --timeline-dot-shadow: rgba(58, 134, 255, 0.25);
+            --donation-bg: rgba(250, 252, 255, 0.94);
+            --range-track: rgba(15, 35, 90, 0.18);
+            --range-thumb-border: #f8fafc;
+            --fieldset-bg: rgba(4, 12, 32, 0.02);
+            --code-bg: rgba(58, 134, 255, 0.12);
+            --arrow-bg: rgba(58, 134, 255, 0.12);
+            --arrow-icon: #0f1f3a;
+            --arrow-shadow: 0 12px 28px rgba(15, 35, 90, 0.12);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --text-primary: #f5f8ff;
+            --text-muted: #acb7d6;
+            --page-gradient: radial-gradient(circle at 25% 20%, rgba(86, 122, 255, 0.35), transparent 45%),
+                radial-gradient(circle at 80% 0%, rgba(63, 226, 200, 0.3), transparent 50%),
+                linear-gradient(140deg, #040817, #02040b 60%);
+            --page-glow: radial-gradient(circle at 85% 20%, rgba(138, 123, 255, 0.35), transparent 40%);
+            --card-surface: rgba(9, 19, 46, 0.92);
+            --card-shadow: 0 40px 120px rgba(2, 5, 15, 0.65);
+            --sub-surface: rgba(18, 32, 71, 0.78);
+            --border: rgba(255, 255, 255, 0.08);
+            --line: rgba(162, 178, 230, 0.3);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-focus: rgba(137, 189, 255, 0.4);
+            --accent: #68c9f0;
+            --accent-strong: #8a7bff;
+            --success: #6dd3a3;
+            --error: #f58c8c;
+            --chip-bg: rgba(255, 255, 255, 0.04);
+            --chip-border: rgba(255, 255, 255, 0.22);
+            --chip-hover-bg: rgba(255, 255, 255, 0.12);
+            --chip-text: #fdfdff;
+            --ghost-border: rgba(255, 255, 255, 0.35);
+            --ghost-hover: rgba(255, 255, 255, 0.08);
+            --stat-bg: rgba(14, 24, 52, 0.8);
+            --timeline-border: rgba(255, 255, 255, 0.08);
+            --timeline-dot-shadow: rgba(104, 201, 240, 0.2);
+            --donation-bg: rgba(9, 21, 49, 0.85);
+            --range-track: rgba(255, 255, 255, 0.15);
+            --range-thumb-border: var(--accent);
+            --fieldset-bg: rgba(4, 12, 32, 0.55);
+            --code-bg: rgba(255, 255, 255, 0.08);
+            --arrow-bg: rgba(255, 255, 255, 0.04);
+            --arrow-icon: #fdfdff;
+            --arrow-shadow: 0 24px 50px rgba(2, 5, 15, 0.6);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme]) {
+                color-scheme: dark;
+                --text-primary: #f5f8ff;
+                --text-muted: #acb7d6;
+                --page-gradient: radial-gradient(circle at 25% 20%, rgba(86, 122, 255, 0.35), transparent 45%),
+                    radial-gradient(circle at 80% 0%, rgba(63, 226, 200, 0.3), transparent 50%),
+                    linear-gradient(140deg, #040817, #02040b 60%);
+                --page-glow: radial-gradient(circle at 85% 20%, rgba(138, 123, 255, 0.35), transparent 40%);
+                --card-surface: rgba(9, 19, 46, 0.92);
+                --card-shadow: 0 40px 120px rgba(2, 5, 15, 0.65);
+                --sub-surface: rgba(18, 32, 71, 0.78);
+                --border: rgba(255, 255, 255, 0.08);
+                --line: rgba(162, 178, 230, 0.3);
+                --input-bg: rgba(255, 255, 255, 0.08);
+                --input-focus: rgba(137, 189, 255, 0.4);
+                --accent: #68c9f0;
+                --accent-strong: #8a7bff;
+                --success: #6dd3a3;
+                --error: #f58c8c;
+                --chip-bg: rgba(255, 255, 255, 0.04);
+                --chip-border: rgba(255, 255, 255, 0.22);
+                --chip-hover-bg: rgba(255, 255, 255, 0.12);
+                --chip-text: #fdfdff;
+                --ghost-border: rgba(255, 255, 255, 0.35);
+                --ghost-hover: rgba(255, 255, 255, 0.08);
+                --stat-bg: rgba(14, 24, 52, 0.8);
+                --timeline-border: rgba(255, 255, 255, 0.08);
+                --timeline-dot-shadow: rgba(104, 201, 240, 0.2);
+                --donation-bg: rgba(9, 21, 49, 0.85);
+                --range-track: rgba(255, 255, 255, 0.15);
+                --range-thumb-border: var(--accent);
+                --fieldset-bg: rgba(4, 12, 32, 0.55);
+                --code-bg: rgba(255, 255, 255, 0.08);
+                --arrow-bg: rgba(255, 255, 255, 0.04);
+                --arrow-icon: #fdfdff;
+                --arrow-shadow: 0 24px 50px rgba(2, 5, 15, 0.6);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-gradient);
+            padding: 3rem 1.5rem 3.5rem;
+            display: flex;
+            justify-content: center;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: var(--page-glow);
+            filter: blur(80px);
+            opacity: 0.9;
+            z-index: 0;
+        }
+
+        main {
+            width: min(1080px, 100%);
+            z-index: 1;
+        }
+
+        .card {
+            position: relative;
+            background: var(--card-surface);
+            border-radius: 30px;
+            padding: clamp(2.25rem, 5vw, 3.25rem);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            overflow: hidden;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-identity {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0.4rem;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+            object-fit: cover;
+        }
+
+        .brand-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            overflow-y: auto;
+            z-index: 4;
+        }
+
+        .modal.is-visible {
+            display: flex;
+        }
+
+        .modal-scrim {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 7, 21, 0.6);
+            backdrop-filter: blur(6px);
+        }
+
+        .modal-panel {
+            position: relative;
+            background: var(--card-surface);
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 40px 120px rgba(15, 23, 42, 0.35);
+            padding: clamp(1.5rem, 3vw, 2.4rem);
+            max-width: 640px;
+            max-height: min(92vh, 760px);
+            width: min(640px, 92vw);
+            z-index: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .modal-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .modal-actions .ghost-button {
+            flex: none;
+        }
+
+        .progress-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 21, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            color: #fff;
+        }
+
+        .progress-overlay.is-visible {
+            display: flex;
+        }
+
+        .progress-panel {
+            width: min(520px, 90vw);
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+            border-radius: inherit;
+            transition: width 0.2s ease;
+        }
+
+        .progress-log {
+            list-style: none;
+            margin: 1rem 0 0;
+            padding: 0;
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .progress-log li {
+            margin-bottom: 0.45rem;
+        }
+
+        .progress-log li:last-child {
+            margin-bottom: 0;
+        }
+
+        h1 {
+            margin: 0 0 0.85rem;
+            font-size: clamp(2.35rem, 4vw, 2.9rem);
+            letter-spacing: -0.02em;
+        }
+
+        .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            font-size: 0.72rem;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .eyebrow.subtle {
+            color: var(--text-muted);
+            opacity: 0.85;
+        }
+
+        .tagline {
+            margin: 0 0 2rem;
+            font-size: 1.1rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            max-width: 58ch;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem;
+            border-radius: 999px;
+            border: 1px solid var(--chip-border);
+            background: var(--chip-bg);
+            gap: 0.2rem;
+        }
+
+        .theme-toggle button {
+            all: unset;
+            cursor: pointer;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--chip-text);
+            text-align: center;
+        }
+
+        .theme-toggle button.is-active {
+            background: linear-gradient(120deg, var(--accent-strong), var(--accent));
+            color: #050b18;
+            box-shadow: 0 8px 20px rgba(96, 140, 255, 0.35);
+        }
+
+        .theme-toggle button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .helper-card {
+            position: relative;
+            background: var(--sub-surface);
+            border-radius: 22px;
+            padding: 1.75rem 2rem;
+            border: 1px solid var(--border);
+            margin-bottom: 2.25rem;
+            display: grid;
+            gap: 1.25rem;
+            z-index: 1;
+        }
+
+        .helper-card h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        .helper-card ol {
+            margin: 0;
+            padding-left: 1.35rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .helper-card code {
+            background: var(--code-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-family: "Space Grotesk", "Fira Code", monospace;
+            font-size: 0.95rem;
+        }
+
+        .helper-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .account-grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .transfer-arrow {
+            display: none;
+        }
+
+        .transfer-arrow-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            border: 1px solid var(--chip-border);
+            background: var(--arrow-bg);
+            color: var(--arrow-icon);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--arrow-shadow);
+        }
+
+        .transfer-arrow-label {
+            margin-top: 0.5rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .chip-button,
+        .chip-button:visited {
+            border-radius: 999px;
+            padding: 0.65rem 1.4rem;
+            border: 1px solid var(--chip-border);
+            background: var(--chip-bg);
+            color: var(--chip-text);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: border 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .chip-button:hover,
+        .chip-button:focus-visible {
+            background: var(--chip-hover-bg);
+            border-color: var(--chip-border);
+            transform: translateY(-1px);
+        }
+
+        form {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        fieldset {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 1.75rem 1.9rem;
+            background: var(--fieldset-bg);
+            margin: 0;
+        }
+
+        legend {
+            padding: 0 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 1.1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        label span {
+            display: block;
+            margin-bottom: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.95rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(149, 161, 192, 0.45);
+            background: var(--input-bg);
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: border 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--input-focus);
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        label:last-child {
+            margin-bottom: 0;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.65rem;
+        }
+
+        .option-note {
+            margin: 0.4rem 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .playlist-picker {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .playlist-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-top: 0.75rem;
+        }
+
+        .playlist-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-right: auto;
+        }
+
+        .playlist-controls button {
+            border-radius: 999px;
+            border: 1px solid var(--chip-border);
+            background: var(--chip-bg);
+            color: var(--chip-text);
+            padding: 0.35rem 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, border 0.2s ease;
+        }
+
+        .playlist-controls button:hover,
+        .playlist-controls button:focus-visible {
+            background: var(--chip-hover-bg);
+            border-color: var(--chip-border);
+            outline: none;
+        }
+
+        .playlist-control-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+
+        .playlist-control-buttons .ghost-button {
+            flex: 0 0 auto;
+        }
+
+        .playlist-control-buttons .primary-button {
+            flex: 1 1 220px;
+        }
+
+        .playlist-list {
+            list-style: none;
+            margin: 1rem 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .playlist-option {
+            display: flex;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            background: var(--sub-surface);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .playlist-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 0.3rem;
+        }
+
+        .playlist-details {
+            flex: 1;
+        }
+
+        .playlist-details strong {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .modal-panel .playlist-picker {
+            flex: 1;
+            min-height: 0;
+            margin-top: 0;
+        }
+
+        .modal-panel .playlist-list {
+            flex: 1;
+            max-height: none;
+            min-height: 0;
+        }
+
+        .playlist-details small {
+            display: block;
+            margin-top: 0.2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            background: linear-gradient(120deg, var(--accent-strong), var(--accent));
+            color: #050b18;
+            border: none;
+            border-radius: 999px;
+            padding: 0.95rem 2.4rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .primary-button:hover,
+        .primary-button:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 45px rgba(96, 140, 255, 0.35);
+            outline: none;
+        }
+
+        .ghost-button {
+            background: transparent;
+            border: 1px solid var(--ghost-border);
+            color: var(--text-primary);
+            padding-inline: 1.6rem;
+            border-radius: 999px;
+        }
+
+        .ghost-button:hover,
+        .ghost-button:focus-visible {
+            background: var(--ghost-hover);
+            box-shadow: none;
+        }
+
+        .message {
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .message.success {
+            border-color: rgba(109, 211, 163, 0.4);
+            background: rgba(109, 211, 163, 0.12);
+            color: var(--success);
+        }
+
+        .message.error {
+            border-color: rgba(245, 140, 140, 0.4);
+            background: rgba(245, 140, 140, 0.12);
+            color: var(--error);
+        }
+
+        .results {
+            margin-top: 2.5rem;
+            display: grid;
+            gap: 1.85rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.35rem;
+        }
+
+        .stat-card {
+            background: var(--stat-bg);
+            border-radius: 18px;
+            padding: 1.4rem 1.5rem;
+            border: 1px solid var(--line);
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+        }
+
+        .stat-card p {
+            margin: 0.35rem 0 0;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-note {
+            margin: 0.3rem 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .results-callout {
+            border: 1px dashed var(--line);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            background: rgba(15, 35, 90, 0.03);
+        }
+
+        .results-callout strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .results-callout p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .results-callout ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .results-callout li {
+            margin: 0.15rem 0;
+        }
+
+        .section-title {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .timeline {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-left: 3px solid var(--timeline-border);
+        }
+
+        .timeline li {
+            position: relative;
+            margin-left: 1.2rem;
+            padding-left: 1.1rem;
+            padding-bottom: 1.15rem;
+        }
+
+        .timeline li::before {
+            content: "";
+            position: absolute;
+            left: -1.55rem;
+            top: 0.2rem;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 5px var(--timeline-dot-shadow);
+        }
+
+        .timeline-section {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.12em;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-message {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .donation-card {
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 2rem 2.2rem;
+            background: var(--donation-bg);
+            display: grid;
+            gap: 1.2rem;
+            z-index: 1;
+        }
+
+        .donation-card h2 {
+            margin: 0 0 0.35rem;
+            font-size: 1.5rem;
+        }
+
+        .donation-card p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .donation-control {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .donation-control label {
+            margin-bottom: 0;
+        }
+
+        .donation-amount {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        input[type="range"] {
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--range-track);
+            accent-color: var(--accent);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--range-thumb-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid var(--range-thumb-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--range-track);
+        }
+
+        .donation-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .donation-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 980px) {
+            .account-grid {
+                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+                align-items: stretch;
+                gap: 1.5rem;
+            }
+
+            .transfer-arrow {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0 0.75rem;
+            }
+
+            .account-grid fieldset {
+                height: 100%;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 1.75rem 1rem;
+            }
+
+            .card {
+                padding: 2rem 1.5rem;
+            }
+
+            fieldset {
+                padding: 1.25rem 1.3rem;
+            }
+
+            .helper-actions {
+                flex-direction: column;
+            }
+
+            .brand-identity {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .brand-logo {
+                width: 56px;
+                height: 56px;
+            }
+
+            .theme-toggle {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .account-grid {
+                gap: 1rem;
+            }
+
+            .donation-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <section class="card">
+        <div class="card-heading">
+            <div class="brand-identity">
+                <img
+                    src="{{ url_for('static', filename='logo.png') }}"
+                    alt="Spotify Transfer Assistant logo"
+                    class="brand-logo"
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <div class="brand-copy">
+                    <p class="eyebrow">Automation toolkit</p>
+                    <h1>Spotify Account Transfer</h1>
+                </div>
+            </div>
+            <div class="theme-toggle" role="group" aria-label="Color theme" id="theme-toggle">
+                <button type="button" data-theme-value="system" class="is-active">System</button>
+                <button type="button" data-theme-value="light">Light</button>
+                <button type="button" data-theme-value="dark">Dark</button>
+            </div>
+        </div>
+        <p class="tagline">
+            Move saved tracks, playlists, and followed artists from your old Spotify profile into the new one —
+            no console required. Everything lives inside this guided assistant.
+        </p>
+        <div class="helper-card">
+            <h2>Follow these steps to prepare for your transfer</h2>
+            <ol>
+                <li>Open the Spotify Developer Dashboard and create an app for each account.</li>
+                <li>Add your destination account under <strong>Users and Access</strong>.</li>
+                <li>Set the redirect URI to <code id="recommended-redirect">http://127.0.0.1:8080/callback</code> (match the port you run locally).</li>
+                <li>Copy the <strong>Client ID</strong> and <strong>Client Secret</strong>, then drop them into the form below.</li>
+            </ol>
+            <div class="helper-actions">
+                <a class="chip-button" href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer noopener">
+                    Open Developer Dashboard ↗
+                </a>
+                <button type="button" id="copy-redirect" class="chip-button">
+                    Copy Redirect URI
+                </button>
+            </div>
+        </div>
+
+        {% if message %}
+            <div class="message {{ message_type }}" role="status">{{ message }}</div>
+        {% endif %}
+
+        <form method="post" id="transfer-form" data-form-stage="{{ form_stage or 'credentials' }}">
+            <input type="hidden" name="form_stage" value="{{ form_stage or 'credentials' }}">
+            <input type="hidden" name="force_reauth_applied" value="{{ 1 if force_reauth_applied else 0 }}">
+            <div class="account-grid" aria-label="Account credentials">
+                <fieldset>
+                    <legend>Source (Old) Account</legend>
+                    <label>
+                        <span>Client ID</span>
+                        <input type="text" name="client_id_old" value="{{ form.client_id_old }}" required>
+                    </label>
+                    <label>
+                        <span>Client Secret</span>
+                        <input type="password" name="client_secret_old" value="{{ form.client_secret_old }}" required>
+                    </label>
+                </fieldset>
+
+                <div class="transfer-arrow" aria-hidden="true">
+                    <div class="transfer-arrow-icon">
+                        <svg width="58" height="32" viewBox="0 0 64 32" fill="none" role="presentation" aria-hidden="true">
+                            <path d="M4 16h40" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <path d="M36 8l12 8-12 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <span class="transfer-arrow-label">Transfer</span>
+                </div>
+
+                <fieldset>
+                    <legend>Destination (New) Account</legend>
+                    <label>
+                        <span>Client ID</span>
+                        <input type="text" name="client_id_new" value="{{ form.client_id_new }}" required>
+                    </label>
+                    <label>
+                        <span>Client Secret</span>
+                        <input type="password" name="client_secret_new" value="{{ form.client_secret_new }}" required>
+                    </label>
+                </fieldset>
+            </div>
+
+            <fieldset>
+                <legend>App Settings</legend>
+                <label>
+                    <span>Redirect URI</span>
+                    <input type="text" name="redirect_uri" value="{{ form.redirect_uri }}" required>
+                </label>
+                <label class="checkbox">
+                    <input type="checkbox" name="force_reauth" {% if form.force_reauth == "on" %}checked{% endif %}>
+                    <span>Force re-authentication for both accounts</span>
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Transfer Scope</legend>
+                <p class="option-note">Saved tracks always move. Deselect any section you want to skip.</p>
+                <div class="checkbox-group" role="group" aria-label="Transfer scope toggles">
+                    <label class="checkbox">
+                        <input type="checkbox" name="transfer_playlists" {% if form.transfer_playlists == "on" %}checked{% endif %}>
+                        <span>Copy playlists to the destination account</span>
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" name="follow_artists" {% if form.follow_artists == "on" %}checked{% endif %}>
+                        <span>Follow the same artists on the destination account</span>
+                    </label>
+                </div>
+                <p class="option-note">Everything is selected by default so you don't miss anything.</p>
+            </fieldset>
+
+            {% set primary_cta = "Start Transfer" %}
+            {% if playlist_choices %}
+                {% set primary_cta = "Transfer Selected Items" %}
+            {% endif %}
+            <button type="submit" class="primary-button">{{ primary_cta }}</button>
+            {% if playlist_choices %}
+                <button type="button" class="ghost-button" id="open-playlist-modal" style="margin-top: 0.75rem;">
+                    Edit playlist selection
+                </button>
+            {% endif %}
+
+            {% if playlist_choices %}
+                <div
+                    id="playlist-modal"
+                    class="modal {% if pending_selection %}is-visible{% endif %}"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="playlist-modal-title"
+                    data-visible="{{ 'true' if pending_selection else 'false' }}"
+                >
+                    <div class="modal-scrim" aria-hidden="true"></div>
+                    <div class="modal-panel">
+                        <p class="eyebrow">Playlist selection</p>
+                        <h2 id="playlist-modal-title">Choose what to migrate</h2>
+                        <p class="tagline" style="margin-top: 0.4rem;">
+                            You're connected. Pick the playlists you want to copy to the destination account.
+                        </p>
+                        <fieldset id="playlist-picker" class="playlist-picker">
+                            <legend class="visually-hidden">Playlist options</legend>
+                            <div class="playlist-controls">
+                                <span class="playlist-count" id="playlist-selection-count">All playlists selected</span>
+                                <button type="button" id="playlist-select-all">Select all</button>
+                                <button type="button" id="playlist-clear-all">Clear all</button>
+                            </div>
+                            <div class="playlist-control-buttons">
+                                <button type="button" class="ghost-button" id="playlist-cancel">Back to form</button>
+                                <button type="button" class="primary-button" id="confirm-playlists">
+                                    Transfer Selected Items
+                                </button>
+                            </div>
+                            <ul class="playlist-list">
+                                {% for playlist in playlist_choices %}
+                                    <li>
+                                        <label class="playlist-option">
+                                            <input
+                                                type="checkbox"
+                                                name="playlist_ids"
+                                                value="{{ playlist.id }}"
+                                                {% if playlist.id in selected_playlists %}checked{% endif %}
+                                            >
+                                            <span class="playlist-details">
+                                                <strong>{{ playlist.name }}</strong>
+                                                <small>
+                                                    {{ playlist.track_total }} tracks
+                                                    {% if not playlist.is_public %} • private{% endif %}
+                                                </small>
+                                            </span>
+                                        </label>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </fieldset>
+                    </div>
+                </div>
+            {% endif %}
+        </form>
+
+        <section class="donation-card" aria-labelledby="donation-title">
+            <div>
+                <p class="eyebrow subtle">Optional</p>
+                <h2 id="donation-title">Support future transfers</h2>
+                <p>Enjoying the helper? Leave a small tip to keep the automation fast, compatible, and ad-free.</p>
+            </div>
+            <div class="donation-control">
+                <label for="donation-range"><span>Choose a tip amount</span></label>
+                <div class="donation-amount" id="donation-amount">$12</div>
+                <input type="range" min="3" max="50" value="12" id="donation-range" step="1">
+                <div class="donation-actions">
+                    <button type="button" id="donate-button" class="primary-button" data-donation-link="https://www.buymeacoffee.com/oeuf">
+                        Send <span id="donation-cta-amount">$12</span> tip
+                    </button>
+                    <button type="button" class="ghost-button" id="copy-donation-link">
+                        Copy donation link
+                    </button>
+                </div>
+                <p class="donation-caption">The donation page opens in a new tab and the amount can be adjusted there as well.</p>
+            </div>
+        </section>
+
+        {% if summary %}
+            <section class="results">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h2>Saved Tracks</h2>
+                        <p>{{ summary.saved_tracks }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h2>Playlists Migrated</h2>
+                        <p>{{ summary.total_playlists }}</p>
+                        {% if form.transfer_playlists != "on" %}
+                            <p class="stat-note">Skipped (not selected)</p>
+                        {% endif %}
+                    </div>
+                    <div class="stat-card">
+                        <h2>Playlist Tracks</h2>
+                        <p>{{ summary.total_playlist_tracks }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h2>Artists Followed</h2>
+                        <p>{{ summary.artists_followed }}</p>
+                        {% if form.follow_artists != "on" %}
+                            <p class="stat-note">Skipped (not selected)</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% set show_scope_callout = (form.transfer_playlists != "on") or (form.follow_artists != "on") or selected_playlists %}
+                {% if show_scope_callout %}
+                    <div class="results-callout" role="note">
+                        <strong>Scope applied</strong>
+                        <ul>
+                            {% if selected_playlists %}
+                                <li>
+                                    {{ selected_playlists|length }} playlist{% if selected_playlists|length != 1 %}s{% endif %}
+                                    selected for this run.
+                                </li>
+                            {% endif %}
+                            {% if form.transfer_playlists != "on" %}
+                                <li>Playlists were skipped for this run.</li>
+                            {% endif %}
+                            {% if form.follow_artists != "on" %}
+                                <li>Followed artists were skipped for this run.</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if summary.playlists %}
+                    <div>
+                        <h2 class="section-title">Playlists</h2>
+                        <ul class="timeline">
+                            {% for playlist in summary.playlists %}
+                                <li>
+                                    <div class="timeline-section">Playlist</div>
+                                    <p class="timeline-message">
+                                        {{ playlist.name }} &mdash; {{ playlist.track_count }} tracks
+                                    </p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {% if summary.logs %}
+                    <div>
+                        <h2 class="section-title">Transfer Details</h2>
+                        <ul class="timeline">
+                            {% for item in summary.logs %}
+                                <li>
+                                    <div class="timeline-section">{{ item.section.replace('_', ' ') }}</div>
+                                    <p class="timeline-message">{{ item.message }}</p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    </section>
+</main>
+<div id="progress-overlay" class="progress-overlay" aria-hidden="true">
+    <div class="progress-panel" role="status" aria-live="polite">
+        <p class="eyebrow">Transfer in progress</p>
+        <h2 id="progress-title">Preparing transfer…</h2>
+        <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+        <p id="progress-message">Connecting your Spotify accounts.</p>
+        <ul class="progress-log" id="progress-log"></ul>
+        <div class="modal-actions progress-actions">
+            <button type="button" class="ghost-button" id="progress-close" hidden>Close</button>
+            <button type="button" class="primary-button" id="progress-refresh" hidden>View results</button>
+        </div>
+    </div>
+</div>
+<script>
+    const redirectCopyButton = document.getElementById("copy-redirect");
+    const redirectText = document.getElementById("recommended-redirect");
+
+    if (redirectCopyButton && redirectText) {
+        redirectCopyButton.addEventListener("click", async () => {
+            const value = redirectText.textContent.trim();
+            try {
+                await navigator.clipboard.writeText(value);
+                const original = redirectCopyButton.textContent;
+                redirectCopyButton.textContent = "Redirect URI copied!";
+                setTimeout(() => {
+                    redirectCopyButton.textContent = original;
+                }, 2000);
+            } catch (err) {
+                redirectCopyButton.textContent = "Copy failed — select manually";
+                console.error(err);
+            }
+        });
+    }
+
+    const donationRange = document.getElementById("donation-range");
+    const donationAmount = document.getElementById("donation-amount");
+    const donationCtaAmount = document.getElementById("donation-cta-amount");
+    const donateButton = document.getElementById("donate-button");
+    const copyDonationLink = document.getElementById("copy-donation-link");
+
+    const formatCurrency = (value) => {
+        return new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            maximumFractionDigits: 0
+        }).format(Number(value));
+    };
+
+    const syncDonationDisplay = () => {
+        if (!donationRange || !donationAmount || !donationCtaAmount) return;
+        const value = donationRange.value || 5;
+        const formatted = formatCurrency(value);
+        donationAmount.textContent = formatted;
+        donationCtaAmount.textContent = formatted;
+    };
+
+    if (donationRange) {
+        donationRange.addEventListener("input", syncDonationDisplay);
+        syncDonationDisplay();
+    }
+
+    if (donateButton) {
+        donateButton.addEventListener("click", () => {
+            const destination = donateButton.dataset.donationLink;
+            if (!destination) {
+                donateButton.textContent = "Add a donation link";
+                return;
+            }
+            const amount = donationRange?.value || "5";
+            try {
+                const url = new URL(destination);
+                url.searchParams.set("amount", amount);
+                window.open(url.toString(), "_blank", "noopener");
+            } catch {
+                window.open(destination, "_blank", "noopener");
+            }
+        });
+    }
+
+    if (copyDonationLink && donateButton) {
+        copyDonationLink.addEventListener("click", async () => {
+            const destination = donateButton.dataset.donationLink;
+            if (!destination) {
+                copyDonationLink.textContent = "Add a donation link";
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(destination);
+                const original = copyDonationLink.textContent;
+                copyDonationLink.textContent = "Link copied!";
+                setTimeout(() => {
+                    copyDonationLink.textContent = original;
+                }, 1700);
+            } catch (err) {
+                copyDonationLink.textContent = "Copy failed";
+                console.error(err);
+            }
+        });
+    }
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeButtons = themeToggle?.querySelectorAll("button[data-theme-value]");
+    const THEME_STORAGE_KEY = "spotify-transfer-theme";
+
+    const setActiveThemeButton = (value) => {
+        if (!themeButtons) return;
+        themeButtons.forEach((button) => {
+            const target = button.dataset.themeValue;
+            button.classList.toggle("is-active", target === value);
+        });
+    };
+
+    const applyTheme = (value) => {
+        let appliedValue = value;
+        if (value === "light" || value === "dark") {
+            document.documentElement.setAttribute("data-theme", value);
+            localStorage.setItem(THEME_STORAGE_KEY, value);
+        } else {
+            document.documentElement.removeAttribute("data-theme");
+            localStorage.removeItem(THEME_STORAGE_KEY);
+            appliedValue = "system";
+        }
+        setActiveThemeButton(appliedValue);
+    };
+
+    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (storedTheme === "light" || storedTheme === "dark") {
+        applyTheme(storedTheme);
+    } else {
+        setActiveThemeButton("system");
+    }
+
+    themeButtons?.forEach((button) => {
+        button.addEventListener("click", () => {
+            const value = button.dataset.themeValue || "system";
+            if (value === "system") {
+                applyTheme("system");
+            } else {
+                applyTheme(value);
+            }
+        });
+    });
+
+    const prefersDarkScheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+    const handleSystemThemeChange = () => {
+        if (!localStorage.getItem(THEME_STORAGE_KEY)) {
+            setActiveThemeButton("system");
+        }
+    };
+
+    if (prefersDarkScheme) {
+        if (typeof prefersDarkScheme.addEventListener === "function") {
+            prefersDarkScheme.addEventListener("change", handleSystemThemeChange);
+        } else if (typeof prefersDarkScheme.addListener === "function") {
+            prefersDarkScheme.addListener(handleSystemThemeChange);
+        }
+    }
+
+    const playlistPicker = document.getElementById("playlist-picker");
+    const playlistModal = document.getElementById("playlist-modal");
+    const openPlaylistModalButton = document.getElementById("open-playlist-modal");
+    const playlistCancelButton = document.getElementById("playlist-cancel");
+    const confirmPlaylistsButton = document.getElementById("confirm-playlists");
+    const transferForm = document.getElementById("transfer-form");
+    const progressOverlay = document.getElementById("progress-overlay");
+    const progressFill = document.getElementById("progress-bar-fill");
+    const progressMessage = document.getElementById("progress-message");
+    const progressTitle = document.getElementById("progress-title");
+    const progressLog = document.getElementById("progress-log");
+    const progressClose = document.getElementById("progress-close");
+    const progressRefresh = document.getElementById("progress-refresh");
+    let isTransferRunning = false;
+
+    const updateBodyLock = () => {
+        const shouldLock = progressOverlay?.classList.contains("is-visible") ?? false;
+        document.body.classList.toggle("modal-open", shouldLock);
+    };
+
+    const togglePlaylistModal = (visible) => {
+        if (!playlistModal) return;
+        playlistModal.classList.toggle("is-visible", visible);
+        playlistModal.dataset.visible = visible ? "true" : "false";
+        updateBodyLock();
+    };
+
+    const initPlaylistPicker = () => {
+        if (!playlistPicker) return;
+        const playlistCheckboxes = playlistPicker.querySelectorAll('input[name="playlist_ids"]');
+        const selectAllButton = document.getElementById("playlist-select-all");
+        const clearAllButton = document.getElementById("playlist-clear-all");
+        const selectionCount = document.getElementById("playlist-selection-count");
+
+        const updateSelectionCount = () => {
+            if (!selectionCount) return;
+            const selected = Array.from(playlistCheckboxes).filter((box) => box.checked).length;
+            const total = playlistCheckboxes.length;
+            if (selected === total) {
+                selectionCount.textContent = "All playlists selected";
+            } else if (selected === 0) {
+                selectionCount.textContent = "No playlists selected";
+            } else {
+                selectionCount.textContent = `${selected}/${total} playlists selected`;
+            }
+        };
+
+        const setAllPlaylists = (checked) => {
+            playlistCheckboxes.forEach((box) => {
+                box.checked = checked;
+            });
+            updateSelectionCount();
+        };
+
+        playlistCheckboxes.forEach((box) => {
+            box.addEventListener("change", updateSelectionCount);
+        });
+
+        selectAllButton?.addEventListener("click", (event) => {
+            event.preventDefault();
+            setAllPlaylists(true);
+        });
+
+        clearAllButton?.addEventListener("click", (event) => {
+            event.preventDefault();
+            setAllPlaylists(false);
+        });
+
+        updateSelectionCount();
+    };
+
+    initPlaylistPicker();
+
+    if (playlistModal && playlistModal.dataset.visible === "true") {
+        togglePlaylistModal(true);
+    }
+
+    openPlaylistModalButton?.addEventListener("click", () => togglePlaylistModal(true));
+    playlistCancelButton?.addEventListener("click", () => togglePlaylistModal(false));
+
+    const resetProgressOverlay = () => {
+        if (!progressOverlay) return;
+        progressFill.style.width = "0%";
+        progressMessage.textContent = "Connecting your Spotify accounts.";
+        progressTitle.textContent = "Preparing transfer…";
+        progressLog.innerHTML = "";
+        [progressClose, progressRefresh].forEach((button) => {
+            if (!button) return;
+            button.hidden = true;
+            button.disabled = false;
+            button.onclick = null;
+        });
+    };
+
+    const showProgressOverlay = () => {
+        if (!progressOverlay) return;
+        resetProgressOverlay();
+        progressOverlay.classList.add("is-visible");
+        updateBodyLock();
+    };
+
+    const hideProgressOverlay = () => {
+        if (!progressOverlay) return;
+        progressOverlay.classList.remove("is-visible");
+        updateBodyLock();
+    };
+
+    const appendProgressLog = (message) => {
+        if (!progressLog) return;
+        const entry = document.createElement("li");
+        entry.textContent = message;
+        progressLog.appendChild(entry);
+        progressLog.scrollTop = progressLog.scrollHeight;
+    };
+
+    const updateProgress = (value) => {
+        if (!progressFill) return;
+        progressFill.style.width = `${Math.min(value, 100)}%`;
+    };
+
+    const setProgressActions = ({ close, primary }) => {
+        if (progressClose) {
+            if (close) {
+                progressClose.hidden = false;
+                progressClose.textContent = close.label;
+                progressClose.onclick = close.handler;
+            } else {
+                progressClose.hidden = true;
+                progressClose.onclick = null;
+            }
+        }
+        if (progressRefresh) {
+            if (primary) {
+                progressRefresh.hidden = false;
+                progressRefresh.textContent = primary.label;
+                progressRefresh.onclick = primary.handler;
+            } else {
+                progressRefresh.hidden = true;
+                progressRefresh.onclick = null;
+            }
+        }
+    };
+
+    const handleProgressEvent = (event) => {
+        if (!event || !progressOverlay) return;
+        if (event.progress !== undefined) {
+            updateProgress(event.progress);
+        }
+        if (event.message) {
+            progressMessage.textContent = event.message;
+            appendProgressLog(event.message);
+        }
+        if (event.type === "info" && event.old_user && event.new_user) {
+            progressTitle.textContent = `${event.old_user} → ${event.new_user}`;
+        }
+        if (event.type === "error") {
+            progressTitle.textContent = "Transfer failed";
+            const message = event.message || "Transfer failed.";
+            progressMessage.textContent = message;
+            appendProgressLog(message);
+            isTransferRunning = false;
+            setProgressActions({
+                close: { label: "Close", handler: hideProgressOverlay },
+            });
+        }
+        if (event.type === "complete") {
+            progressTitle.textContent = "Transfer complete";
+            const successMessage = event.message || "Transfer complete.";
+            progressMessage.textContent = successMessage;
+            appendProgressLog("All steps finished successfully.");
+            isTransferRunning = false;
+            setProgressActions({
+                close: { label: "Close", handler: hideProgressOverlay },
+                primary: { label: "View results", handler: () => window.location.reload() },
+            });
+        }
+    };
+
+    const streamTransfer = async (response) => {
+        const reader = response.body?.getReader();
+        if (!reader) {
+            throw new Error("Unable to read server response.");
+        }
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let separatorIndex;
+            while ((separatorIndex = buffer.indexOf("\n\n")) !== -1) {
+                const chunk = buffer.slice(0, separatorIndex).trim();
+                buffer = buffer.slice(separatorIndex + 2);
+                if (!chunk.startsWith("data:")) continue;
+                const payload = chunk.replace(/^data:\s*/, "");
+                if (!payload) continue;
+                try {
+                    const parsed = JSON.parse(payload);
+                    handleProgressEvent(parsed);
+                } catch (err) {
+                    console.error("Failed to parse progress event", err);
+                }
+            }
+        }
+    };
+
+    const startTransfer = async () => {
+        if (!transferForm || isTransferRunning) return;
+
+        const formStage = transferForm.dataset.formStage || "credentials";
+        const requiresSelection = formStage === "select_playlists" && !!playlistPicker;
+
+        if (requiresSelection) {
+            const selected = playlistPicker.querySelectorAll('input[name="playlist_ids"]:checked').length;
+            if (selected === 0) {
+                alert("Select at least one playlist to transfer.");
+                return;
+            }
+        }
+
+        const formData = new FormData(transferForm);
+        formData.set("form_stage", "run");
+
+        try {
+            isTransferRunning = true;
+            togglePlaylistModal(false);
+            showProgressOverlay();
+            const response = await fetch("/run-transfer", {
+                method: "POST",
+                body: formData,
+            });
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                progressTitle.textContent = "Transfer failed";
+                progressMessage.textContent = data.error || "Unexpected error.";
+                appendProgressLog(progressMessage.textContent);
+                isTransferRunning = false;
+                setProgressActions({
+                    close: { label: "Close", handler: hideProgressOverlay },
+                });
+                return;
+            }
+            await streamTransfer(response);
+        } catch (err) {
+            console.error(err);
+            progressTitle.textContent = "Transfer failed";
+            progressMessage.textContent = err.message || "Network error.";
+            appendProgressLog(progressMessage.textContent);
+            isTransferRunning = false;
+            setProgressActions({
+                close: { label: "Close", handler: hideProgressOverlay },
+            });
+        }
+    };
+
+    confirmPlaylistsButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        startTransfer();
+    });
+
+    transferForm?.addEventListener("submit", (event) => {
+        const formStage = transferForm.dataset.formStage || "credentials";
+        const playlistsEnabled = transferForm.querySelector('input[name="transfer_playlists"]')?.checked;
+
+        if (formStage === "select_playlists") {
+            event.preventDefault();
+            togglePlaylistModal(true);
+            return;
+        }
+
+        if (formStage === "credentials" && !playlistsEnabled) {
+            event.preventDefault();
+            startTransfer();
+        }
+    });
+</script>
+</body>
+</html>

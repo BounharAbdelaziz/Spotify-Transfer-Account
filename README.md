@@ -1,9 +1,9 @@
 # Spotify Transfer Tool
 
-This script migrates saved tracks, playlists, and followed artists from one Spotify account to another using the Spotify Web API.
+This project migrates saved tracks, playlists, and followed artists from one Spotify account to another using the Spotify Web API. You can run it either from the command line or via a small web interface.
 
 ## Prerequisites
-- Python 3.12
+- Python 3.10+
 - Spotify developer apps for both the source and destination accounts
 - Installed packages:
   ```bash
@@ -24,7 +24,7 @@ This script migrates saved tracks, playlists, and followed artists from one Spot
    ```
 4. Optionally set `SPOTIFY_FORCE_REAUTH=true` whenever you want to force fresh logins for both accounts.
 
-## Usage
+## CLI Usage
 1. From the `spotify_transfer` directory, run the script:
    ```bash
    SPOTIFY_FORCE_REAUTH=true python transfer.py
@@ -37,7 +37,16 @@ The script performs three actions in sequence:
 - Recreate each playlist (including collaborative/private ones) and copy tracks.
 - Follow every artist that the old account follows.
 
+## Web Interface
+1. Export your credentials into `.env` (as above) or be ready to paste them into the form.
+2. Launch the Flask app from the `spotify_transfer` directory:
+   ```bash
+   FLASK_SECRET_KEY="replace-me" python app.py
+   ```
+3. Open <http://127.0.0.1:5000> and fill in the Spotify app credentials for both accounts.
+4. Tick **Force re-authentication** if you want to invalidate the cached tokens and ensure fresh logins.
+5. Click **Start Transfer** to migrate saved tracks, playlists, and followed artists.
+6. After the app fetches your playlists, use **Edit playlist selection** to open the modal, then pick exactly which playlists to migrate (use the inline **Select all / Clear all** controls plus the nearby **Back to form / Transfer Selected Items** buttons to return and continue the transfer).
+
 ## Troubleshooting
 - A `403` error from `https://api.spotify.com/v1/me/` usually means the authenticating account is not listed under **Users and Access** for the app in the Spotify dashboard.
-- Delete `.cache-old` / `.cache-new` and rerun with `SPOTIFY_FORCE_REAUTH=true` if you accidentally authorize the wrong account.
-
